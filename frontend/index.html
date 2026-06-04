@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BusTracker - College Bus Tracking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+        }
+
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.8);
+            border-bottom: 2px solid #00bfff;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo i {
+            font-size: 2em;
+            color: #00bfff;
+        }
+
+        .nav-logo h1 {
+            color: #00bfff;
+            font-weight: bold;
+            font-size: 1.6em;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-menu li a {
+            text-decoration: none;
+            color: #b0b0b0;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 8px 15px;
+            border-radius: 5px;
+        }
+
+        .nav-menu li a:hover {
+            color: #00bfff;
+            background: rgba(0, 191, 255, 0.1);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #00bfff, #0099cc);
+            color: #000;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #0099cc, #0077aa);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            width: 90px;
+            height: calc(100vh - 70px);
+            background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            z-index: 50;
+            border-right: 2px solid #333;
+        }
+
+        .sidebar-icon {
+            width: 55px;
+            height: 55px;
+            background: rgba(0, 191, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.6em;
+            color: #00bfff;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .sidebar-icon:hover {
+            background: rgba(0, 191, 255, 0.2);
+            border-color: #00bfff;
+            transform: scale(1.1);
+        }
+
+        .main-wrapper {
+            position: fixed;
+            top: 70px;
+            left: 90px;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: #00bfff;
+            border-radius: 4px;
+        }
+
+        .panel-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #map {
+            flex: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #333;
+            min-height: 400px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .search-box {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: #0a0a0a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .search-box input::placeholder {
+            color: #666;
+        }
+
+        .search-box button {
+            background: linear-gradient(135deg, #00bfff, #0099cc);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .search-box button:hover {
+            background: linear-gradient(135deg, #0099cc, #0077aa);
+        }
+
+        .map-info {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #333;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(0, 191, 255, 0.05);
+            border-radius: 5px;
+            border-left: 3px solid #00bfff;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .info-value {
+            color: #00bfff;
+            font-weight: bold;
+        }
+
+        .panel-right {
+            width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .panel-right::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-right::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .panel-right::-webkit-scrollbar-thumb {
+            background: #00bfff;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #333;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .card:hover {
+            border-color: #00bfff;
+            box-shadow: 0 6px 20px rgba(0, 191, 255, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #00bfff;
+            padding-bottom: 8px;
+            color: #00bfff;
+        }
+
+        .bus-item {
+            background: rgba(0, 191, 255, 0.05);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            border: 2px solid #333;
+            cursor: pointer;
+        }
+
+        .bus-item:hover {
+            background: rgba(0, 191, 255, 0.1);
+            border-color: #00bfff;
+            transform: translateX(5px);
+        }
+
+        .bus-info {
+            flex: 1;
+        }
+
+        .bus-name {
+            font-weight: bold;
+            color: #00bfff;
+        }
+
+        .bus-route {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .bus-status {
+            font-size: 0.75em;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        .status-on-route {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+
+        .status-arrived {
+            background: rgba(0, 191, 255, 0.2);
+            color: #00bfff;
+        }
+
+        .track-btn {
+            background: linear-gradient(135deg, #00bfff, #0099cc);
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8em;
+            transition: all 0.3s;
+        }
+
+        .track-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #0099cc, #0077aa);
+            color: #fff;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .metric-box {
+            background: rgba(0, 191, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #333;
+        }
+
+        .metric-value {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #00bfff;
+        }
+
+        .metric-label {
+            font-size: 0.75em;
+            color: #888;
+        }
+
+        /* TRACK OVERLAY */
+        .track-overlay {
+            position: fixed;
+            right: 0;
+            top: 70px;
+            bottom: 0;
+            width: 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-left: 3px solid #00bfff;
+            overflow-y: auto;
+            transition: width 0.3s ease;
+            z-index: 200;
+            padding: 20px;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .track-overlay.open {
+            width: 380px;
+        }
+
+        .track-overlay::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .track-overlay::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .track-overlay::-webkit-scrollbar-thumb {
+            background: #00bfff;
+        }
+
+        .close-overlay {
+            background: none;
+            border: none;
+            color: #00bfff;
+            font-size: 1.8em;
+            cursor: pointer;
+            float: right;
+            transition: all 0.3s;
+        }
+
+        .close-overlay:hover {
+            transform: scale(1.2);
+        }
+
+        .overlay-title {
+            color: #00bfff;
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-top: 20px;
+            clear: both;
+        }
+
+        .overlay-section {
+            background: rgba(0, 191, 255, 0.08);
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+            border-left: 3px solid #00bfff;
+        }
+
+        .overlay-section-title {
+            color: #00bfff;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .overlay-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.9em;
+            border-bottom: 1px solid rgba(0, 191, 255, 0.1);
+        }
+
+        .overlay-label {
+            color: #888;
+        }
+
+        .overlay-value {
+            color: #00bfff;
+            font-weight: bold;
+        }
+
+        .seats-bar {
+            width: 100%;
+            height: 40px;
+            background: rgba(0, 191, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+            border: 2px solid #333;
+        }
+
+        .seats-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00bfff, #00ffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .driver-card {
+            background: rgba(0, 191, 255, 0.1);
+            padding: 12px;
+            border-radius: 5px;
+            margin: 12px 0;
+            border: 2px solid #00bfff;
+        }
+
+        .driver-name {
+            color: #00bfff;
+            font-weight: bold;
+            font-size: 1em;
+        }
+
+        .driver-rating {
+            color: #FFD700;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 300;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 30px;
+            border: 2px solid #00bfff;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.8);
+        }
+
+        .modal-header {
+            color: #00bfff;
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #00bfff;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-body {
+            color: #b0b0b0;
+            line-height: 1.6;
+        }
+
+        .modal-body p {
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #333;
+            font-size: 0.85em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #00bfff;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-icons i {
+            cursor: pointer;
+            color: #888;
+            transition: all 0.3s;
+        }
+
+        .social-icons i:hover {
+            color: #00bfff;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+    <!-- TOP NAVIGATION -->
+    <div class="top-nav">
+        <div class="nav-logo">
+            <i class="fas fa-bus"></i>
+            <h1>BusTracker</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a onclick="showModal('dashboardModal')">Dashboard</a></li>
+            <li><a onclick="showModal('busesModal')">Buses</a></li>
+            <li><a onclick="showModal('routesModal')">Routes</a></li>
+            <li><a onclick="showModal('reportsModal')">Reports</a></li>
+        </ul>
+        <button class="login-btn" onclick="showModal('loginModal')">Login / Signup</button>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-icon" title="Dashboard" onclick="showModal('dashboardModal')"><i class="fas fa-home"></i></div>
+        <div class="sidebar-icon" title="Buses" onclick="showModal('busesModal')"><i class="fas fa-bus"></i></div>
+        <div class="sidebar-icon" title="Search Routes" onclick="document.getElementById('searchStop').focus()"><i class="fas fa-search"></i></div>
+        <div class="sidebar-icon" title="Reports" onclick="showModal('reportsModal')"><i class="fas fa-file-alt"></i></div>
+        <div class="sidebar-icon" title="Settings" onclick="showModal('settingsModal')"><i class="fas fa-cog"></i></div>
+    </div>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+        <div class="main-content">
+            <!-- LEFT PANEL -->
+            <div class="panel-left">
+                <div class="search-box">
+                    <input type="text" id="searchStop" placeholder="Enter destination stop name...">
+                    <button onclick="searchByStop()">Search</button>
+                </div>
+                <div id="map"></div>
+                <div class="map-info">
+                    <div class="info-row">
+                        <span class="info-label">Current Speed</span>
+                        <span class="info-value" id="speedDisplay">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Last Stop</span>
+                        <span class="info-value" id="lastStopDisplay">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Location</span>
+                        <span class="info-value" id="locationDisplay">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div class="panel-right">
+                <div class="card">
+                    <div class="card-title">🚌 Active Buses</div>
+                    <div id="fleetStatusContainer"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📊 Metrics</div>
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-value">85%</div>
+                            <div class="metric-label">Seating</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value">3</div>
+                            <div class="metric-label">Active</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">⚡ Status</div>
+                    <div class="metric-box" style="margin-bottom: 8px;">
+                        <div class="metric-value">--</div>
+                        <div class="metric-label">Current Speed</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-value">--</div>
+                        <div class="metric-label">ETA</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <ul class="footer-links">
+                <li><a onclick="showModal('aboutModal')">About</a></li>
+                <li><a onclick="showModal('contactModal')">Contact</a></li>
+                <li><a onclick="showModal('privacyModal')">Privacy</a></li>
+            </ul>
+            <div class="social-icons">
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-facebook"></i>
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRACK OVERLAY -->
+    <div class="track-overlay" id="trackOverlay">
+        <button class="close-overlay" onclick="closeTrackOverlay()">✕</button>
+        <div id="trackContent"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="dashboardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                📊 Dashboard
+                <button class="modal-close" onclick="closeModal('dashboardModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Welcome to BusTracker Dashboard!</strong></p>
+                <p>🚌 <strong>Active Buses:</strong> 3 buses currently on route</p>
+                <p>📍 <strong>Fleet Status:</strong> All buses operational</p>
+                <p>⏱️ <strong>Average ETA:</strong> 7-15 minutes to next stop</p>
+                <p>💺 <strong>Seating Availability:</strong> 85% average capacity</p>
+                <p>📈 <strong>Daily Operations:</strong> 245.3 miles logged today</p>
+                <hr style="border-color: #333; margin: 15px 0;">
+                <p><strong>Quick Stats:</strong></p>
+                <p>✅ On-time Performance: 98%</p>
+                <p>✅ Safety Rating: Excellent</p>
+                <p>✅ Driver Ratings: 4.5/5.0 average</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="busesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                🚌 Active Buses
+                <button class="modal-close" onclick="closeModal('busesModal')">✕</button>
+            </div>
+            <div class="modal-body" id="busesListModal"></div>
+        </div>
+    </div>
+
+    <div id="routesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                🛣️ Routes
+                <button class="modal-close" onclick="closeModal('routesModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Available Routes:</strong></p>
+                <p>🔵 <strong>Bus 124 - Hawk Route</strong></p>
+                <p>Stops: Campus → Main Gate → Elm Street → Library</p>
+                <p>Timing: 09:00 AM - 05:00 PM</p>
+                <hr style="border-color: #333; margin: 10px 0;">
+                <p>🟢 <strong>Bus 088 - Downtown Route</strong></p>
+                <p>Stops: Campus → City Center → Hospital → Downtown</p>
+                <p>Timing: 08:30 AM - 06:30 PM</p>
+                <hr style="border-color: #333; margin: 10px 0;">
+                <p>🟠 <strong>Bus 210 - Express Route</strong></p>
+                <p>Stops: Campus → Express Terminal → Airport → Station</p>
+                <p>Timing: 07:00 AM - 08:00 PM</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                📋 Reports
+                <button class="modal-close" onclick="closeModal('reportsModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Daily Report Summary:</strong></p>
+                <p>📅 Date: November 29, 2025</p>
+                <p>🚌 Buses Operated: 3</p>
+                <p>📍 Total Distance: 245.3 miles</p>
+                <p>⏱️ Average Route Time: 42 minutes</p>
+                <p>💺 Average Occupancy: 85%</p>
+                <p>👥 Total Passengers: 287</p>
+                <p>✅ On-time Trips: 28/28 (100%)</p>
+                <p>⭐ Average Rating: 4.6/5.0</p>
+                <p>🚫 Incidents: 0</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                🔐 Login / Signup
+                <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Email:</strong></p>
+                <input type="email" placeholder="Enter your email" style="width: 100%; padding: 8px; margin-bottom: 12px; background: #0a0a0a; border: 1px solid #444; color: #fff; border-radius: 5px;">
+                <p><strong>Password:</strong></p>
+                <input type="password" placeholder="Enter your password" style="width: 100%; padding: 8px; margin-bottom: 12px; background: #0a0a0a; border: 1px solid #444; color: #fff; border-radius: 5px;">
+                <button onclick="alert('Login successful!')" style="width: 100%; padding: 10px; background: linear-gradient(135deg, #00bfff, #0099cc); color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                ⚙️ Settings
+                <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Preferences:</strong></p>
+                <p><input type="checkbox" checked> Enable Notifications</p>
+                <p><input type="checkbox" checked> Dark Mode</p>
+                <p><input type="checkbox"> Email Alerts</p>
+                <p><input type="checkbox" checked> Real-time Updates</p>
+                <p><input type="checkbox"> SMS Notifications</p>
+                <button onclick="alert('Settings saved!')" style="width: 100%; padding: 10px; background: linear-gradient(135deg, #00bfff, #0099cc); color: #000; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 15px;">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                ℹ️ About BusTracker
+                <button class="modal-close" onclick="closeModal('aboutModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>BusTracker v1.0</strong></p>
+                <p>A comprehensive real-time bus tracking system for college campuses.</p>
+                <p><strong>Features:</strong></p>
+                <p>✅ Real-time GPS tracking</p>
+                <p>✅ Seat availability display</p>
+                <p>✅ Route information</p>
+                <p>✅ Driver ratings</p>
+                <p>✅ Destination search</p>
+                <p>✅ Live notifications</p>
+                <p><strong>Developed by:</strong> Transportation Department</p>
+                <p><strong>Version:</strong> 1.0</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                📞 Contact Us
+                <button class="modal-close" onclick="closeModal('contactModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Contact Information:</strong></p>
+                <p>📧 Email: support@bustracker.com</p>
+                <p>📱 Phone: +91-XXXX-XXXX-XXXX</p>
+                <p>🏢 Address: Transportation Office, Main Campus</p>
+                <p>⏰ Working Hours: 9:00 AM - 6:00 PM (Mon-Fri)</p>
+                <p><strong>Support Team:</strong></p>
+                <p>We're here to help! Contact us for:</p>
+                <p>• Technical support</p>
+                <p>• General inquiries</p>
+                <p>• Feedback and suggestions</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="privacyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                🔒 Privacy Policy
+                <button class="modal-close" onclick="closeModal('privacyModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Privacy Policy - BusTracker</strong></p>
+                <p>Your privacy is important to us. We collect and use data only for improving bus tracking services.</p>
+                <p><strong>Data Collected:</strong></p>
+                <p>• Bus location information</p>
+                <p>• User preferences</p>
+                <p>• Search history</p>
+                <p><strong>Data Usage:</strong></p>
+                <p>• Improving service quality</p>
+                <p>• Better route planning</p>
+                <p>• User experience enhancement</p>
+                <p>We do NOT share your data with third parties.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        let markers = {};
+        let buses = {};
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeMap();
+            loadBuses();
+            setInterval(loadBuses, 5000);
+        });
+
+        function initializeMap() {
+            const collegeCoords = [15.3975, 75.8890];
+            map = L.map('map').setView(collegeCoords, 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap',
+                maxZoom: 19
+            }).addTo(map);
+        }
+
+        async function loadBuses() {
+            try {
+                const response = await fetch('/api/buses');
+                buses = await response.json();
+                updateMap();
+                updateFleetStatus();
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function updateMap() {
+            Object.values(markers).forEach(m => {
+                try { map.removeLayer(m); } catch(e) {}
+            });
+            markers = {};
+
+            for (const [id, bus] of Object.entries(buses)) {
+                const color = bus.status === 'on_route' ? '#00bfff' : '#ff6600';
+                const marker = L.circleMarker([bus.latitude, bus.longitude], {
+                    radius: 12,
+                    fillColor: color,
+                    color: '#fff',
+                    weight: 3,
+                    fillOpacity: 0.9
+                }).addTo(map);
+                
+                marker.bindPopup(`<b>${bus.name}</b><br>${bus.route}`);
+                marker.on('click', () => openTrackOverlay(id, bus));
+                markers[id] = marker;
+            }
+
+            const firstBus = Object.values(buses)[0];
+            if (firstBus) {
+                document.getElementById('speedDisplay').textContent = firstBus.speed + ' mph';
+                document.getElementById('lastStopDisplay').textContent = firstBus.last_stop;
+                document.getElementById('locationDisplay').textContent = 
+                    firstBus.latitude.toFixed(4) + '°N, ' + firstBus.longitude.toFixed(4) + '°E';
+            }
+        }
+
+        function updateFleetStatus() {
+            const container = document.getElementById('fleetStatusContainer');
+            container.innerHTML = '';
+            
+            for (const [id, bus] of Object.entries(buses)) {
+                const statusClass = bus.status === 'on_route' ? 'status-on-route' : 'status-arrived';
+                const statusText = bus.status === 'on_route' ? 'On Route' : 'Arrived';
+                
+                const html = `
+                    <div class="bus-item">
+                        <div class="bus-info">
+                            <div class="bus-name">${bus.name}</div>
+                            <div class="bus-route">${bus.route}</div>
+                            <div class="bus-status ${statusClass}">● ${statusText}</div>
+                        </div>
+                        <button class="track-btn" onclick="openTrackOverlay('${id}', null); event.stopPropagation();">Track</button>
+                    </div>
+                `;
+                container.innerHTML += html;
+            }
+
+            let busesList = '<p><strong>Active Buses Details:</strong></p>';
+            for (const [id, bus] of Object.entries(buses)) {
+                busesList += `
+                    <p style="margin-bottom: 15px; padding: 10px; background: rgba(0, 191, 255, 0.05); border-radius: 5px; border-left: 3px solid #00bfff;">
+                        <strong>${bus.name}</strong><br>
+                        Route: ${bus.route}<br>
+                        Status: ${bus.status === 'on_route' ? '🟢 On Route' : '🔵 Arrived'}<br>
+                        Speed: ${bus.speed} mph<br>
+                        ETA: ${bus.eta_minutes} mins<br>
+                        Seats: ${bus.seats_available}/${bus.seats_total}
+                    </p>
+                `;
+            }
+            document.getElementById('busesListModal').innerHTML = busesList;
+        }
+
+        function openTrackOverlay(busId, bus) {
+            if (!bus || typeof bus === 'string') {
+                bus = buses[busId];
+            }
+            
+            const seatsPercentage = (bus.seats_available / bus.seats_total) * 100;
+            
+            const html = `
+                <div class="overlay-title">${bus.name}</div>
+
+                <div class="overlay-section">
+                    <div class="overlay-section-title">📍 Route Information</div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Route Name</span>
+                        <span class="overlay-value">${bus.route}</span>
+                    </div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Status</span>
+                        <span class="overlay-value" style="color: ${bus.status === 'on_route' ? '#00bfff' : '#ff6600'}">
+                            ${bus.status === 'on_route' ? '🟢 On Route' : '🔵 Arrived'}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overlay-section">
+                    <div class="overlay-section-title">🛑 Stop Information</div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Current Stop</span>
+                        <span class="overlay-value">${bus.last_stop}</span>
+                    </div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Next Stop</span>
+                        <span class="overlay-value">${bus.next_stop}</span>
+                    </div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Time to Next Stop</span>
+                        <span class="overlay-value">${bus.eta_minutes} mins</span>
+                    </div>
+                </div>
+
+                <div class="overlay-section">
+                    <div class="overlay-section-title">⚡ Bus Performance</div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Current Speed</span>
+                        <span class="overlay-value">${bus.speed} mph</span>
+                    </div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Operation Timing</span>
+                        <span class="overlay-value">${bus.timing}</span>
+                    </div>
+                </div>
+
+                <div class="overlay-section">
+                    <div class="overlay-section-title">💺 Seat Availability</div>
+                    <div class="seats-bar">
+                        <div class="seats-fill" style="width: ${seatsPercentage}%">${bus.seats_available}/${bus.seats_total}</div>
+                    </div>
+                    <div style="color: #888; font-size: 0.85em; text-align: center;">
+                        ${Math.round(seatsPercentage)}% Capacity | ${bus.seats_available} seats available
+                    </div>
+                </div>
+
+                <div class="driver-card">
+                    <div class="overlay-section-title">👤 Driver Information</div>
+                    <div class="driver-name">${bus.driver_name}</div>
+                    <div class="driver-rating">⭐ Rating: ${bus.driver_rating} / 5.0</div>
+                </div>
+
+                <div class="overlay-section">
+                    <div class="overlay-section-title">📍 Location</div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Latitude</span>
+                        <span class="overlay-value">${bus.latitude.toFixed(4)}°</span>
+                    </div>
+                    <div class="overlay-row">
+                        <span class="overlay-label">Longitude</span>
+                        <span class="overlay-value">${bus.longitude.toFixed(4)}°</span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('trackContent').innerHTML = html;
+            document.getElementById('trackOverlay').classList.add('open');
+        }
+
+        function closeTrackOverlay() {
+            document.getElementById('trackOverlay').classList.remove('open');
+        }
+
+        function searchByStop() {
+            const searchValue = document.getElementById('searchStop').value.toLowerCase().trim();
+            
+            if (!searchValue) {
+                alert('Please enter a destination stop name');
+                return;
+            }
+
+            let found = false;
+            
+            for (const [id, bus] of Object.entries(buses)) {
+                if (bus.next_stop.toLowerCase().includes(searchValue) || 
+                    bus.last_stop.toLowerCase().includes(searchValue) ||
+                    bus.route.toLowerCase().includes(searchValue)) {
+                    
+                    openTrackOverlay(id, bus);
+                    map.setView([bus.latitude, bus.longitude], 15);
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                alert(`No bus found going to "${searchValue}". Please try another stop name.`);
+            }
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if (e.target.id === 'searchStop' && e.key === 'Enter') {
+                searchByStop();
+            }
+        });
+    </script>
+</body>
+</html>
